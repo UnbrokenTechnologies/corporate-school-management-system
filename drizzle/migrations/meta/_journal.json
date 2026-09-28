@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1790578127903,
+      "tag": "0000_core_roles_permissions_and_cms",
+      "breakpoints": true
+    }
+  ]
+}
