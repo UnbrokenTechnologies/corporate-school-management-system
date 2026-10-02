@@ -910,6 +910,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_exists: { Args: never; Returns: boolean }
+      claim_first_admin: { Args: never; Returns: boolean }
       has_permission: {
         Args: { _permission_code: string; _user_id: string }
         Returns: boolean
