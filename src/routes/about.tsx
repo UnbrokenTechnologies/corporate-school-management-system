@@ -114,7 +114,7 @@ function AboutPage() {
           loading="lazy"
           width={912}
           height={1104}
-          className="aspect-4/5 w-full rounded-2xl object-cover shadow-[var(--shadow-lift)]"
+          className="mx-auto aspect-4/5 w-full max-w-md rounded-2xl object-cover shadow-[var(--shadow-lift)]"
         />
       </section>
 
