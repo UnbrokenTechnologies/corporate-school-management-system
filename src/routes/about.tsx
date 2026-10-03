@@ -54,7 +54,7 @@ function AboutPage() {
       <PageHeader
         eyebrow="Our Story"
         title="About the School"
-        description={settings.data?.about_short ?? undefined}
+        description={settings.data?.about_short ?? ""}
       />
 
       <section className="container-page grid items-center gap-12 py-20 lg:grid-cols-2">
