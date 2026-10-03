@@ -239,14 +239,6 @@ function AuthPage() {
             </TabsContent>
           </Tabs>
 
-          <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
-            <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
-          </div>
-
-          <Button variant="outline" className="w-full" size="lg" onClick={handleGoogle} disabled={busy}>
-            Continue with Google
-          </Button>
-
           <p className="mt-8 text-center text-xs text-muted-foreground">
             <Link to="/" className="hover:underline">
               ← Back to the school website
