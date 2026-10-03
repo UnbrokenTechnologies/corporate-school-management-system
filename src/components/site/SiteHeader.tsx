@@ -47,10 +47,10 @@ export function SiteHeader() {
               <GraduationCap className="size-6 text-gold" />
             </span>
             <span className="leading-tight">
-              <span className="block font-display text-lg font-semibold">
+              <span className="block font-display text-base font-semibold whitespace-nowrap md:text-lg">
                 {settings?.school_name ?? "Springfield International School"}
               </span>
-              <span className="block text-xs text-muted-foreground">
+              <span className="hidden text-xs whitespace-nowrap text-muted-foreground 2xl:block">
                 {settings?.tagline ?? ""}
               </span>
             </span>

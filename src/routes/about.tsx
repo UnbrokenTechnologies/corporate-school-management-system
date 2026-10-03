@@ -54,7 +54,7 @@ function AboutPage() {
       <PageHeader
         eyebrow="Our Story"
         title="About the School"
-        description={settings.data?.about_short ?? undefined}
+        description={settings.data?.about_short ?? ""}
       />
 
       <section className="container-page grid items-center gap-12 py-20 lg:grid-cols-2">
@@ -114,7 +114,7 @@ function AboutPage() {
           loading="lazy"
           width={912}
           height={1104}
-          className="aspect-4/5 w-full rounded-2xl object-cover shadow-[var(--shadow-lift)]"
+          className="mx-auto aspect-4/5 w-full max-w-md rounded-2xl object-cover shadow-[var(--shadow-lift)]"
         />
       </section>
 
