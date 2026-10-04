@@ -205,9 +205,9 @@ function HomePage() {
 
       {/* NOTICES + EVENTS */}
       <section className="bg-secondary/60 py-20">
-        <div className="container-page grid gap-10 lg:grid-cols-2">
-          <div>
-            <div className="flex items-end justify-between">
+        <div className="container-page grid min-w-0 gap-10 lg:grid-cols-2">
+          <div className="min-w-0">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
               <h2 className="font-display text-2xl font-semibold">Latest Notices</h2>
               <Link to="/notices" className="text-sm font-medium text-primary hover:underline">
                 View all
@@ -215,7 +215,7 @@ function HomePage() {
             </div>
             <div className="mt-6 space-y-3">
               {notices.data?.map((n) => (
-                <article key={n.id} className="surface-card flex gap-4 p-4">
+                 <article key={n.id} className="surface-card flex min-w-0 gap-3 p-4 sm:gap-4">
                   <span className="grid h-14 w-14 shrink-0 place-items-center rounded-lg bg-navy text-center text-navy-foreground">
                     <span className="text-xs leading-tight">
                       <span className="block font-display text-lg font-semibold">
@@ -225,7 +225,7 @@ function HomePage() {
                     </span>
                   </span>
                   <span className="min-w-0">
-                    <span className="flex items-center gap-2">
+                     <span className="flex min-w-0 flex-wrap items-center gap-2">
                       <span className="truncate text-sm font-semibold">{n.title}</span>
                       {n.is_pinned ? (
                         <Badge variant="secondary" className="shrink-0 text-[10px]">
@@ -242,8 +242,8 @@ function HomePage() {
             </div>
           </div>
 
-          <div>
-            <div className="flex items-end justify-between">
+          <div className="min-w-0">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
               <h2 className="font-display text-2xl font-semibold">Upcoming Events</h2>
               <Link to="/events" className="text-sm font-medium text-primary hover:underline">
                 View all
