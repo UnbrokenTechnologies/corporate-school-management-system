@@ -41,13 +41,13 @@ export function SiteHeader() {
       </div>
 
       <div className="border-b border-border bg-card/95 backdrop-blur">
-        <div className="container-page flex h-18 items-center justify-between gap-4 py-3">
-          <Link to="/" className="flex items-center gap-3">
-            <span className="grid size-11 place-items-center rounded-xl bg-navy text-navy-foreground">
-              <GraduationCap className="size-6 text-gold" />
+        <div className="container-page grid min-h-18 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-3 sm:flex sm:justify-between sm:gap-4">
+          <Link to="/" className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-navy text-navy-foreground sm:size-11">
+              <GraduationCap className="size-5 text-gold sm:size-6" />
             </span>
-            <span className="leading-tight">
-              <span className="block font-display text-base font-semibold whitespace-nowrap md:text-lg">
+            <span className="min-w-0 leading-tight">
+              <span className="block font-display text-sm font-semibold break-words sm:text-base md:text-lg">
                 {settings?.school_name ?? "Springfield International School"}
               </span>
               <span className="hidden text-xs whitespace-nowrap text-muted-foreground 2xl:block">
@@ -56,7 +56,7 @@ export function SiteHeader() {
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-1 xl:flex">
+          <nav className="hidden items-center gap-1 2xl:flex">
             {NAV.map((item) => (
               <Link
                 key={item.to}
@@ -70,7 +70,7 @@ export function SiteHeader() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
               <Link to="/auth">Portal Login</Link>
             </Button>
@@ -80,7 +80,7 @@ export function SiteHeader() {
 
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="xl:hidden" aria-label="Open menu">
+                 <Button variant="ghost" size="icon" className="shrink-0 2xl:hidden" aria-label="Open menu">
                   <Menu />
                 </Button>
               </SheetTrigger>
