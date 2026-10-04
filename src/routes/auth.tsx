@@ -140,7 +140,7 @@ function AuthPage() {
                 Springfield International
               </span>
               <span className="text-eyebrow block text-navy-foreground/55">
-                Est. Portal
+                School Portal
               </span>
             </span>
           </div>
@@ -242,7 +242,7 @@ function AuthPage() {
                                 type={revealSignIn ? "text" : "password"}
                                 autoComplete="current-password"
                                 placeholder="••••••••"
-                                className="portal-input pr-11"
+                                className="portal-input pl-10 pr-11"
                                 {...field}
                               />
                             </FormControl>
@@ -333,7 +333,7 @@ function AuthPage() {
                                 type={revealSignUp ? "text" : "password"}
                                 autoComplete="new-password"
                                 placeholder="At least 6 characters"
-                                className="portal-input pr-11"
+                                className="portal-input pl-10 pr-11"
                                 {...field}
                               />
                             </FormControl>
