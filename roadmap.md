@@ -15,5 +15,6 @@
 - [ ] Teacher / student / parent portals
 - [ ] Library, transport, HR & payroll, reception
 - [ ] Full website CMS (events, gallery uploads, faculty, testimonials) + file storage
-- [ ] Careers page, forgot/reset password
+- [ ] Careers page
+- [x] Forgot/reset password
 - [ ] Reports, final polish

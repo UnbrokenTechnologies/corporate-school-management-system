@@ -245,7 +245,15 @@ function AuthPage() {
                       name="password"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="portal-label">Password</FormLabel>
+                          <div className="flex items-center justify-between gap-3">
+                            <FormLabel className="portal-label">Password</FormLabel>
+                            <Link
+                              to="/reset-password"
+                              className="text-xs font-semibold text-primary transition-colors hover:text-navy"
+                            >
+                              Forgot password?
+                            </Link>
+                          </div>
                           <div className="relative">
                             <Lock className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
                             <FormControl>
