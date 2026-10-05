@@ -233,7 +233,7 @@
   letter-spacing: 0.2em;
   line-height: 1.2;
   text-transform: uppercase;
-  color: var(--color-muted-foreground);
+  color: color-mix(in oklab, var(--color-muted-foreground) 40%, var(--color-foreground));
 }
 
 @utility portal-input {
@@ -265,7 +265,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-muted-foreground);
+  color: color-mix(in oklab, var(--color-muted-foreground) 55%, var(--color-foreground));
   transition:
     color 0.2s ease,
     background-color 0.2s ease,
