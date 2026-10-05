@@ -65,6 +65,7 @@ function AuthPage() {
   const navigate = useNavigate();
   const { session, loading } = useSession();
   const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState("signin");
   const [revealSignIn, setRevealSignIn] = useState(false);
   const [revealSignUp, setRevealSignUp] = useState(false);
 
@@ -118,6 +119,8 @@ function AuthPage() {
     navigate({ to: "/dashboard", replace: true });
   }
 
+  const signingIn = tab === "signin";
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-secondary p-3 sm:p-6 lg:p-10">
       <div className="rise-in flex w-full max-w-5xl flex-col overflow-hidden border border-border/70 bg-card shadow-portal md:min-h-[624px] md:flex-row md:rounded-3xl">
@@ -139,7 +142,7 @@ function AuthPage() {
               <span className="block font-display text-[0.95rem] font-semibold leading-tight">
                 Springfield International
               </span>
-              <span className="text-eyebrow block text-navy-foreground/55">
+              <span className="portal-label mt-1 text-navy-foreground/70">
                 School Portal
               </span>
             </span>
@@ -151,18 +154,18 @@ function AuthPage() {
               Excellence in{" "}
               <span className="text-gold italic">Education.</span>
             </h2>
-            <p className="mt-5 max-w-xs text-sm leading-relaxed text-navy-foreground/70">
+            <p className="mt-5 max-w-xs text-sm leading-relaxed text-navy-foreground/85">
               One secure gateway for administrators, teachers, students and
               parents — each with exactly the access their role requires.
             </p>
           </div>
 
-          <div className="relative z-10 border-t border-navy-foreground/10 pt-6">
-            <p className="flex items-center gap-2 text-[0.68rem] font-bold tracking-[0.16em] text-navy-foreground/60 uppercase">
+          <div className="relative z-10 border-t border-navy-foreground/15 pt-6">
+            <p className="flex items-center gap-2 text-[0.68rem] font-bold tracking-[0.16em] text-navy-foreground/80 uppercase">
               <ShieldCheck className="size-4 text-gold" />
               Role-based access control
             </p>
-            <p className="mt-2 text-[0.68rem] tracking-[0.16em] text-navy-foreground/35 uppercase">
+            <p className="mt-2 text-[0.68rem] tracking-[0.16em] text-navy-foreground/60 uppercase">
               Authorised personnel only
             </p>
           </div>
@@ -171,23 +174,31 @@ function AuthPage() {
         {/* Form panel */}
         <div className="flex w-full flex-col justify-center bg-card p-6 sm:p-10 md:w-[54%] md:p-14">
           <div className="mx-auto w-full max-w-[340px]">
-            <div className="mb-9 flex justify-center md:hidden">
+            <div className="mb-8 flex flex-col items-center gap-3 md:hidden">
               <span className="grid size-14 place-items-center rounded-2xl bg-navy shadow-plaque">
                 <GraduationCap className="size-7 text-gold" />
               </span>
+              <span className="text-center">
+                <span className="block font-display text-base font-semibold text-card-foreground">
+                  Springfield International
+                </span>
+                <span className="portal-label mt-1">School Portal</span>
+              </span>
             </div>
 
-            <p className="text-eyebrow text-center text-muted-foreground md:text-left">
+            <p className="portal-label text-center md:text-left">
               Secure Gateway
             </p>
             <h1 className="mt-3 font-display text-[1.9rem] leading-tight font-semibold text-card-foreground">
-              Portal login
+              {signingIn ? "Portal login" : "Create your account"}
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
-              Enter your credentials to continue.
+              {signingIn
+                ? "Enter your credentials to continue."
+                : "Portal accounts are issued by the school office."}
             </p>
 
-            <Tabs defaultValue="signin" className="mt-8">
+            <Tabs value={tab} onValueChange={setTab} className="mt-8">
               <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-2xl border border-border/70 bg-secondary p-1">
                 <TabsTrigger value="signin" className="portal-trigger">
                   Sign in
@@ -362,8 +373,11 @@ function AuthPage() {
 
             <div className="mt-9 border-t border-border/70 pt-6">
               <p className="text-center text-xs text-muted-foreground">
-                No credentials yet?{" "}
-                <Link to="/contact" className="font-semibold text-primary hover:underline">
+                {signingIn ? "Can’t access your account? " : "Prefer assistance? "}
+                <Link
+                  to="/contact"
+                  className="font-semibold text-primary hover:underline"
+                >
                   Contact the school office
                 </Link>
               </p>
