@@ -86,15 +86,8 @@ function ResetPasswordPage() {
     const queryParams = new URLSearchParams(window.location.search);
     const hasRecoveryMarker =
       hashParams.get("type") === "recovery" || queryParams.has("code");
-    const recoveryEventAt = Number(
-      window.sessionStorage.getItem("portal-password-recovery-at"),
-    );
-    const recoveryWasRecentlyVerified =
-      Number.isFinite(recoveryEventAt) &&
-      recoveryEventAt > 0 &&
-      Date.now() - recoveryEventAt < 10 * 60 * 1000;
 
-    if (!hasRecoveryMarker && !recoveryWasRecentlyVerified) {
+    if (!hasRecoveryMarker) {
       setMode("request");
       return () => {
         active = false;
@@ -102,21 +95,15 @@ function ResetPasswordPage() {
     }
 
     let invalidLinkTimer: number | undefined;
+    invalidLinkTimer = window.setTimeout(() => {
+      if (active) setMode("invalid");
+    }, 8000);
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY" && active) {
-        window.sessionStorage.setItem("portal-password-recovery-at", String(Date.now()));
         if (invalidLinkTimer !== undefined) window.clearTimeout(invalidLinkTimer);
         setMode(session ? "recovery" : "invalid");
       }
     });
-
-    void supabase.auth.getSession().then(({ data: sessionData, error }) => {
-      if (!active || error || !sessionData.session || !recoveryWasRecentlyVerified) return;
-      setMode("recovery");
-    });
-    invalidLinkTimer = window.setTimeout(() => {
-      if (active) setMode("invalid");
-    }, 8000);
 
     return () => {
       active = false;
@@ -127,7 +114,6 @@ function ResetPasswordPage() {
 
   async function handleRequest(values: z.infer<typeof emailSchema>) {
     setBusy(true);
-    window.sessionStorage.removeItem("portal-password-recovery-at");
     const { error } = await supabase.auth.resetPasswordForEmail(values.email, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
@@ -140,6 +126,7 @@ function ResetPasswordPage() {
   }
 
   async function handlePasswordUpdate(values: z.infer<typeof passwordSchema>) {
+    if (mode !== "recovery") return;
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password: values.password });
     setBusy(false);
@@ -148,7 +135,6 @@ function ResetPasswordPage() {
       return;
     }
 
-    window.sessionStorage.removeItem("portal-password-recovery-at");
     await supabase.auth.signOut();
     window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
     setMode("complete");

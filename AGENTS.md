@@ -9,4 +9,4 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Keep account recovery on a public route; gate password updates on a recent `PASSWORD_RECOVERY` auth event plus an active session, so ordinary sign-in cannot masquerade as recovery.
+- Keep account recovery on a public route; gate password updates on the auth client's `PASSWORD_RECOVERY` event with its active session, so ordinary sign-in cannot masquerade as recovery.
