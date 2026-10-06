@@ -96,19 +96,14 @@ function ResetPasswordPage() {
 
     let invalidLinkTimer: number | undefined;
     const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY" && active) setMode("recovery");
-    });
-
-    void supabase.auth.getSession().then(({ data: sessionData, error }) => {
-      if (!active) return;
-      if (!error && sessionData.session) {
+      if (event === "PASSWORD_RECOVERY" && active) {
+        if (invalidLinkTimer !== undefined) window.clearTimeout(invalidLinkTimer);
         setMode("recovery");
-        return;
       }
-      invalidLinkTimer = window.setTimeout(() => {
-        if (active) setMode("invalid");
-      }, 2500);
     });
+    invalidLinkTimer = window.setTimeout(() => {
+      if (active) setMode("invalid");
+    }, 8000);
 
     return () => {
       active = false;

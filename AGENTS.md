@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep account-recovery UI on a public route and allow password updates only after the auth client emits `PASSWORD_RECOVERY`; this prevents an ordinary signed-in session from bypassing recovery-link validation.
