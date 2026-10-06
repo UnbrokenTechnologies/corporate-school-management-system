@@ -9,4 +9,4 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Keep account-recovery UI on a public route and allow password updates only after the auth client emits `PASSWORD_RECOVERY`; this prevents an ordinary signed-in session from bypassing recovery-link validation.
+- Keep account recovery on a public route; gate password updates on a recent `PASSWORD_RECOVERY` auth event plus an active session, so ordinary sign-in cannot masquerade as recovery.
