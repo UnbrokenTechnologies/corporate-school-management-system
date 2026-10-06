@@ -85,7 +85,15 @@ function ResetPasswordPage() {
     const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
     const queryParams = new URLSearchParams(window.location.search);
     const hasRecoveryMarker =
-      hashParams.get("type") === "recovery" || queryParams.has("code");
+      hashParams.get("type") === "recovery" ||
+      hashParams.has("error_code") ||
+      queryParams.has("code") ||
+      window.sessionStorage.getItem("portal-password-recovery-requested") === "1";
+    const verifiedAt = Number(
+      window.sessionStorage.getItem("portal-password-recovery-verified-at"),
+    );
+    const recoveryVerifiedRecently =
+      Number.isFinite(verifiedAt) && verifiedAt > 0 && Date.now() - verifiedAt < 10 * 60 * 1000;
 
     if (!hasRecoveryMarker) {
       setMode("request");
@@ -95,20 +103,32 @@ function ResetPasswordPage() {
     }
 
     let invalidLinkTimer: number | undefined;
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY" && active) setMode("recovery");
+    if (!recoveryVerifiedRecently) {
+      invalidLinkTimer = window.setTimeout(() => {
+        if (active) {
+          setMode("invalid");
+          window.sessionStorage.removeItem("portal-password-recovery-requested");
+        }
+      }, 3000);
+    }
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY" && active) {
+        window.sessionStorage.setItem("portal-password-recovery-verified-at", String(Date.now()));
+        window.sessionStorage.removeItem("portal-password-recovery-requested");
+        if (invalidLinkTimer !== undefined) window.clearTimeout(invalidLinkTimer);
+        setMode(session ? "recovery" : "invalid");
+      }
     });
 
-    void supabase.auth.getSession().then(({ data: sessionData, error }) => {
-      if (!active) return;
-      if (!error && sessionData.session) {
-        setMode("recovery");
-        return;
-      }
-      invalidLinkTimer = window.setTimeout(() => {
-        if (active) setMode("invalid");
-      }, 2500);
-    });
+    if (recoveryVerifiedRecently) {
+      void supabase.auth.getSession().then(({ data: sessionData, error }) => {
+        if (!active || error || !sessionData.session) {
+          if (active) setMode("invalid");
+          return;
+        }
+        if (active) setMode("recovery");
+      });
+    }
 
     return () => {
       active = false;
@@ -119,6 +139,8 @@ function ResetPasswordPage() {
 
   async function handleRequest(values: z.infer<typeof emailSchema>) {
     setBusy(true);
+    window.sessionStorage.removeItem("portal-password-recovery-requested");
+    window.sessionStorage.removeItem("portal-password-recovery-verified-at");
     const { error } = await supabase.auth.resetPasswordForEmail(values.email, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
@@ -131,6 +153,14 @@ function ResetPasswordPage() {
   }
 
   async function handlePasswordUpdate(values: z.infer<typeof passwordSchema>) {
+    if (mode !== "recovery") return;
+    const verifiedAt = Number(
+      window.sessionStorage.getItem("portal-password-recovery-verified-at"),
+    );
+    if (!Number.isFinite(verifiedAt) || Date.now() - verifiedAt >= 10 * 60 * 1000) {
+      setMode("invalid");
+      return;
+    }
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password: values.password });
     setBusy(false);
@@ -140,6 +170,7 @@ function ResetPasswordPage() {
     }
 
     await supabase.auth.signOut();
+    window.sessionStorage.removeItem("portal-password-recovery-verified-at");
     window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
     setMode("complete");
   }
