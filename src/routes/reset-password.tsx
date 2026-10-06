@@ -103,12 +103,14 @@ function ResetPasswordPage() {
     }
 
     let invalidLinkTimer: number | undefined;
-    invalidLinkTimer = window.setTimeout(() => {
-      if (active) {
-        setMode("invalid");
-        window.sessionStorage.removeItem("portal-password-recovery-requested");
-      }
-    }, recoveryVerifiedRecently ? 0 : 3000);
+    if (!recoveryVerifiedRecently) {
+      invalidLinkTimer = window.setTimeout(() => {
+        if (active) {
+          setMode("invalid");
+          window.sessionStorage.removeItem("portal-password-recovery-requested");
+        }
+      }, 3000);
+    }
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY" && active) {
         window.sessionStorage.setItem("portal-password-recovery-verified-at", String(Date.now()));
