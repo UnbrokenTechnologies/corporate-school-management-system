@@ -88,6 +88,7 @@ function ResetPasswordPage() {
       hashParams.get("type") === "recovery" ||
       hashParams.has("error_code") ||
       queryParams.has("code") ||
+      queryParams.get("flow") === "recovery" ||
       window.sessionStorage.getItem("portal-password-recovery-requested") === "1";
     const verifiedAt = Number(
       window.sessionStorage.getItem("portal-password-recovery-verified-at"),
@@ -109,7 +110,7 @@ function ResetPasswordPage() {
           setMode("invalid");
           window.sessionStorage.removeItem("portal-password-recovery-requested");
         }
-      }, 3000);
+      }, 5000);
     }
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY" && active) {
@@ -142,7 +143,7 @@ function ResetPasswordPage() {
     window.sessionStorage.removeItem("portal-password-recovery-requested");
     window.sessionStorage.removeItem("portal-password-recovery-verified-at");
     const { error } = await supabase.auth.resetPasswordForEmail(values.email, {
-      redirectTo: `${window.location.origin}/reset-password`,
+      redirectTo: `${window.location.origin}/reset-password?flow=recovery`,
     });
     setBusy(false);
     if (error) {
@@ -171,7 +172,7 @@ function ResetPasswordPage() {
 
     await supabase.auth.signOut();
     window.sessionStorage.removeItem("portal-password-recovery-verified-at");
-    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+    window.history.replaceState(null, "", window.location.pathname);
     setMode("complete");
   }
 
@@ -365,8 +366,17 @@ function ResetPasswordPage() {
                     <ArrowLeft className="size-4" /> Back to sign in
                   </Link>
                 ) : mode === "invalid" ? (
-                  <Button asChild variant="corporate" className="h-11 w-full rounded-xl">
-                    <Link to="/reset-password">Request a new link</Link>
+                  <Button
+                    type="button"
+                    variant="corporate"
+                    className="h-11 w-full rounded-xl"
+                    onClick={() => {
+                      window.sessionStorage.removeItem("portal-password-recovery-requested");
+                      window.history.replaceState(null, "", window.location.pathname);
+                      setMode("request");
+                    }}
+                  >
+                    Request a new link
                   </Button>
                 ) : (
                   <Link

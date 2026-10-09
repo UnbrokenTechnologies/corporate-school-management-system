@@ -130,7 +130,8 @@ function RootComponent() {
     if (
       incomingHash.get("type") === "recovery" ||
       incomingHash.has("error_code") ||
-      incomingQuery.has("code")
+      incomingQuery.has("code") ||
+      incomingQuery.get("flow") === "recovery"
     ) {
       window.sessionStorage.setItem("portal-password-recovery-requested", "1");
     }
