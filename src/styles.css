@@ -296,3 +296,26 @@
 @utility rise-in {
   animation: portal-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+@keyframes wa-halo {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  70%,
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@utility wa-halo {
+  animation: wa-halo 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wa-halo {
+    animation: none;
+    opacity: 0;
+  }
+}
