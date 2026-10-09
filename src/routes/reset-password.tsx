@@ -172,7 +172,7 @@ function ResetPasswordPage() {
 
     await supabase.auth.signOut();
     window.sessionStorage.removeItem("portal-password-recovery-verified-at");
-    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+    window.history.replaceState(null, "", window.location.pathname);
     setMode("complete");
   }
 
