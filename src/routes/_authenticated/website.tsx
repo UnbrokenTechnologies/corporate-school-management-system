@@ -31,6 +31,7 @@ function SettingsForm() {
         tagline: settings.data.tagline ?? "",
         about_short: settings.data.about_short ?? "",
         phone: settings.data.phone ?? "",
+        whatsapp_number: settings.data.whatsapp_number ?? "",
         email: settings.data.email ?? "",
         address: settings.data.address ?? "",
         principal_name: settings.data.principal_name ?? "",
@@ -84,6 +85,7 @@ function SettingsForm() {
       {field("tagline", "Tagline")}
       {field("about_short", "Short introduction", true)}
       {field("phone", "Phone")}
+      {field("whatsapp_number", "WhatsApp number")}
       {field("email", "Email")}
       {field("address", "Address", true)}
       {field("affiliation", "Affiliation")}
