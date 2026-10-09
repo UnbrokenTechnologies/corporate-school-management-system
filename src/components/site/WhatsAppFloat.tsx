@@ -29,12 +29,12 @@ export function WhatsAppFloat() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"
-      className="group fixed bottom-5 right-5 z-40 flex items-center gap-2.5 focus-visible:outline-none sm:bottom-7 sm:right-7"
+      className="group fixed bottom-4 right-4 z-40 flex items-center gap-2.5 focus-visible:outline-none sm:bottom-7 sm:right-7"
     >
       <span className="pointer-events-none hidden items-center gap-2 rounded-full bg-navy px-4 py-2 text-xs font-semibold tracking-wide text-navy-foreground opacity-0 shadow-plaque transition-all duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 sm:flex">
         Chat with us
       </span>
-      <span className="relative grid size-13 place-items-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lift ring-1 ring-black/5 transition-transform duration-300 group-hover:scale-105 group-active:scale-95 group-focus-visible:ring-2 group-focus-visible:ring-whatsapp-foreground">
+      <span className="relative grid size-12 place-items-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lift ring-1 ring-black/5 transition-transform duration-300 group-hover:scale-105 group-active:scale-95 group-focus-visible:ring-2 group-focus-visible:ring-whatsapp-foreground sm:size-14">
         <span
           aria-hidden
           className="wa-halo absolute inset-0 rounded-full bg-whatsapp"
