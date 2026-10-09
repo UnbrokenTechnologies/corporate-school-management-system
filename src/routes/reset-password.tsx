@@ -366,8 +366,17 @@ function ResetPasswordPage() {
                     <ArrowLeft className="size-4" /> Back to sign in
                   </Link>
                 ) : mode === "invalid" ? (
-                  <Button asChild variant="corporate" className="h-11 w-full rounded-xl">
-                    <Link to="/reset-password">Request a new link</Link>
+                  <Button
+                    type="button"
+                    variant="corporate"
+                    className="h-11 w-full rounded-xl"
+                    onClick={() => {
+                      window.sessionStorage.removeItem("portal-password-recovery-requested");
+                      window.history.replaceState(null, "", window.location.pathname);
+                      setMode("request");
+                    }}
+                  >
+                    Request a new link
                   </Button>
                 ) : (
                   <Link
