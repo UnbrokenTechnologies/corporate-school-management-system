@@ -88,6 +88,7 @@ function ResetPasswordPage() {
       hashParams.get("type") === "recovery" ||
       hashParams.has("error_code") ||
       queryParams.has("code") ||
+      queryParams.get("flow") === "recovery" ||
       window.sessionStorage.getItem("portal-password-recovery-requested") === "1";
     const verifiedAt = Number(
       window.sessionStorage.getItem("portal-password-recovery-verified-at"),
@@ -109,7 +110,7 @@ function ResetPasswordPage() {
           setMode("invalid");
           window.sessionStorage.removeItem("portal-password-recovery-requested");
         }
-      }, 3000);
+      }, 5000);
     }
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY" && active) {
@@ -142,7 +143,7 @@ function ResetPasswordPage() {
     window.sessionStorage.removeItem("portal-password-recovery-requested");
     window.sessionStorage.removeItem("portal-password-recovery-verified-at");
     const { error } = await supabase.auth.resetPasswordForEmail(values.email, {
-      redirectTo: `${window.location.origin}/reset-password`,
+      redirectTo: `${window.location.origin}/reset-password?flow=recovery`,
     });
     setBusy(false);
     if (error) {
