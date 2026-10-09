@@ -658,6 +658,7 @@ export type Database = {
           school_name: string
           tagline: string | null
           updated_at: string
+          whatsapp_number: string | null
         }
         Insert: {
           about_short?: string | null
@@ -677,6 +678,7 @@ export type Database = {
           school_name?: string
           tagline?: string | null
           updated_at?: string
+          whatsapp_number?: string | null
         }
         Update: {
           about_short?: string | null
@@ -696,6 +698,7 @@ export type Database = {
           school_name?: string
           tagline?: string | null
           updated_at?: string
+          whatsapp_number?: string | null
         }
         Relationships: []
       }
