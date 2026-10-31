@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
+import { ScrollToTop } from "./ScrollToTop";
 import { WhatsAppFloat } from "./WhatsAppFloat";
 
 export function PublicShell({ children }: { children: ReactNode }) {
@@ -10,6 +11,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />
+      <ScrollToTop />
       <WhatsAppFloat />
     </div>
   );
