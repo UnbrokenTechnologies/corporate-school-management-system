@@ -107,6 +107,41 @@ export type Database = {
         }
         Relationships: []
       }
+      attendance_records: {
+        Row: {
+          attendance_date: string
+          created_at: string
+          id: string
+          note: string | null
+          status: string
+          student_id: string
+        }
+        Insert: {
+          attendance_date: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          status: string
+          student_id: string
+        }
+        Update: {
+          attendance_date?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          status?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attendance_records_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       classes: {
         Row: {
           id: string
@@ -224,6 +259,63 @@ export type Database = {
         }
         Relationships: []
       }
+      exams: {
+        Row: {
+          created_at: string
+          end_date: string | null
+          id: string
+          is_published: boolean
+          name: string
+          start_date: string | null
+        }
+        Insert: {
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          is_published?: boolean
+          name: string
+          start_date?: string | null
+        }
+        Update: {
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          is_published?: boolean
+          name?: string
+          start_date?: string | null
+        }
+        Relationships: []
+      }
+      expenses: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          id: string
+          note: string | null
+          spent_on: string
+          title: string
+        }
+        Insert: {
+          amount: number
+          category: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          spent_on?: string
+          title: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          spent_on?: string
+          title?: string
+        }
+        Relationships: []
+      }
       facilities: {
         Row: {
           description: string | null
@@ -289,6 +381,133 @@ export type Database = {
           sort_order?: number
         }
         Relationships: []
+      }
+      fee_dues: {
+        Row: {
+          amount: number
+          created_at: string
+          due_on: string
+          id: string
+          status: string
+          student_id: string
+          title: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          due_on: string
+          id?: string
+          status?: string
+          student_id: string
+          title: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          due_on?: string
+          id?: string
+          status?: string
+          student_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fee_dues_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fee_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          fee_due_id: string | null
+          id: string
+          method: string
+          note: string | null
+          paid_on: string
+          receipt_no: string
+          student_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          fee_due_id?: string | null
+          id?: string
+          method?: string
+          note?: string | null
+          paid_on?: string
+          receipt_no: string
+          student_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          fee_due_id?: string | null
+          id?: string
+          method?: string
+          note?: string | null
+          paid_on?: string
+          receipt_no?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fee_payments_fee_due_id_fkey"
+            columns: ["fee_due_id"]
+            isOneToOne: false
+            referencedRelation: "fee_dues"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fee_payments_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fee_structures: {
+        Row: {
+          amount: number
+          class_id: string | null
+          created_at: string
+          frequency: string
+          id: string
+          is_active: boolean
+          title: string
+        }
+        Insert: {
+          amount: number
+          class_id?: string | null
+          created_at?: string
+          frequency?: string
+          id?: string
+          is_active?: boolean
+          title: string
+        }
+        Update: {
+          amount?: number
+          class_id?: string | null
+          created_at?: string
+          frequency?: string
+          id?: string
+          is_active?: boolean
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fee_structures_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       gallery_albums: {
         Row: {
@@ -384,6 +603,51 @@ export type Database = {
           title?: string
         }
         Relationships: []
+      }
+      marks: {
+        Row: {
+          created_at: string
+          exam_id: string
+          id: string
+          marks_obtained: number | null
+          max_marks: number
+          student_id: string
+          subject: string
+        }
+        Insert: {
+          created_at?: string
+          exam_id: string
+          id?: string
+          marks_obtained?: number | null
+          max_marks?: number
+          student_id: string
+          subject: string
+        }
+        Update: {
+          created_at?: string
+          exam_id?: string
+          id?: string
+          marks_obtained?: number | null
+          max_marks?: number
+          student_id?: string
+          subject?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marks_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "marks_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       news_posts: {
         Row: {
