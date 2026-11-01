@@ -29,6 +29,13 @@
       "when": 1791562952258,
       "tag": "0003_add_site_whatsapp_number",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793508338381,
+      "tag": "0004_erp_finance_attendance_exams",
+      "breakpoints": true
     }
   ]
 }
