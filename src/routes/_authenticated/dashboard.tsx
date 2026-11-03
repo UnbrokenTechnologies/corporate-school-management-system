@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { toast } from "sonner";
 import {
   Bar,
@@ -41,7 +42,7 @@ import {
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { feeDuesQuery, feePaymentsQuery, inr, lastMonthKeys, monthLabel, num, noticesShortQuery, todayISO } from "@/lib/erp";
+import { inr, lastMonthKeys, monthLabel, num, todayISO } from "@/lib/erp";
 import { noticesQuery } from "@/lib/cms";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -68,6 +69,8 @@ type PaymentRow = {
   students: { full_name: string } | null;
 };
 
+type Defaulter = { studentId: string; dueId: string; name: string; className: string; due: number };
+
 async function countActiveStudents() {
   const { count, error } = await supabase
     .from("students")
@@ -80,6 +83,9 @@ async function countActiveStudents() {
 function DashboardPage() {
   const { roles, loading, user } = useAuth();
   const queryClient = useQueryClient();
+  const [payTarget, setPayTarget] = useState<Defaulter | null>(null);
+  const [payMethod, setPayMethod] = useState("cash");
+  const [payDate, setPayDate] = useState(todayISO());
 
   const adminExists = useQuery({
     queryKey: ["admin_exists"],
@@ -106,14 +112,21 @@ function DashboardPage() {
     queryKey: ["erp_dashboard", user?.id, roles.length],
     enabled: roles.length > 0,
     queryFn: async () => {
-      const [active, dues, payments, expenses, byClassRaw] = await Promise.all([
+      const [active, dues, payments, expenses, classes, studentClasses] = await Promise.all([
         countActiveStudents(),
-        supabase.from("fee_dues").select("amount, status, due_on, student_id, students(full_name, admission_no, classes(name))").limit(500),
-        supabase.from("fee_payments").select("amount, paid_on, receipt_no, method, students(full_name)").order("created_at", { ascending: false }).limit(300),
+        supabase
+          .from("fee_dues")
+          .select("id, amount, status, due_on, student_id, students(full_name, admission_no, classes(name))")
+          .limit(500),
+        supabase
+          .from("fee_payments")
+          .select("amount, paid_on, receipt_no, method, students(full_name)")
+          .order("created_at", { ascending: false })
+          .limit(300),
         supabase.from("expenses").select("amount, spent_on").limit(500),
         supabase.from("classes").select("id, name, level").order("level"),
+        supabase.from("students").select("class_id").eq("status", "active"),
       ]);
-      const studentsCount = await supabase.from("students").select("class_id").eq("status", "active");
 
       const dueRows = (dues.data ?? []) as DueRow[];
       const payRows = (payments.data ?? []) as PaymentRow[];
@@ -132,9 +145,11 @@ function DashboardPage() {
           .reduce((s, p) => s + num(p.amount), 0),
       }));
 
-      const byStudent = new Map<string, { name: string; className: string; due: number }>();
+      const byStudent = new Map<string, Defaulter>();
       for (const d of dueRows.filter((x) => x.status === "due")) {
         const entry = byStudent.get(d.student_id) ?? {
+          studentId: d.student_id,
+          dueId: d.id,
           name: d.students?.full_name ?? "Unknown",
           className: d.students?.classes?.name ?? "—",
           due: 0,
@@ -144,9 +159,9 @@ function DashboardPage() {
       }
       const defaulters = [...byStudent.values()].sort((a, b) => b.due - a.due).slice(0, 4);
 
-      const byClass = (byClassRaw.data ?? []).map((c) => ({
+      const byClass = (classes.data ?? []).map((c) => ({
         name: c.name.replace("Grade ", "G"),
-        students: (studentsCount.data ?? []).filter((s) => s.class_id === c.id).length,
+        students: (studentClasses.data ?? []).filter((s) => s.class_id === c.id).length,
       }));
 
       return {
@@ -162,24 +177,24 @@ function DashboardPage() {
     },
   });
 
-  const duesList = useQuery({ ...feeDuesQuery, enabled: roles.length > 0 });
   const notices = useQuery({ ...noticesQuery(3), enabled: roles.length > 0 });
 
   const collect = useMutation({
-    mutationFn: async (due: { id: string; student_id: string; amount: number | string }) => {
+    mutationFn: async (input: { target: Defaulter; amount: number; method: string; paidOn: string }) => {
       const { error } = await supabase.from("fee_payments").insert({
-        student_id: due.student_id,
-        fee_due_id: due.id,
-        amount: due.amount,
-        method: "cash",
-        paid_on: todayISO(),
+        student_id: input.target.studentId,
+        fee_due_id: input.target.dueId,
+        amount: input.amount,
+        method: input.method,
+        paid_on: input.paidOn,
       });
       if (error) throw new Error(error.message);
-      const { error: e2 } = await supabase.from("fee_dues").update({ status: "paid" }).eq("id", due.id);
+      const { error: e2 } = await supabase.from("fee_dues").update({ status: "paid" }).eq("id", input.target.dueId);
       if (e2) throw new Error(e2.message);
     },
     onSuccess: () => {
       toast.success("Payment recorded");
+      setPayTarget(null);
       queryClient.invalidateQueries({ queryKey: ["fee_dues"] });
       queryClient.invalidateQueries({ queryKey: ["fee_payments"] });
       queryClient.invalidateQueries({ queryKey: ["erp_dashboard"] });
@@ -256,7 +271,7 @@ function DashboardPage() {
   }
 
   const cards = [
-    { label: "Active students", value: kpis.data?.active, sub: "+ new admissions this session", icon: Users, tone: "bg-accent text-primary" },
+    { label: "Active students", value: kpis.data?.active, sub: "Enrolled right now", icon: Users, tone: "bg-accent text-primary" },
     { label: "Total collected", value: inr(kpis.data?.collected ?? 0), sub: "All fee receipts", icon: IndianRupee, tone: "bg-success/10 text-success" },
     { label: "Pending fees", value: inr(kpis.data?.pending ?? 0), sub: "Needs collection", icon: AlertTriangle, tone: "bg-destructive/10 text-destructive" },
     { label: "Total expenses", value: inr(kpis.data?.spent ?? 0), sub: "All time", icon: ReceiptIndianRupee, tone: "bg-warning/10 text-warning-foreground" },
@@ -273,18 +288,13 @@ function DashboardPage() {
   ] as const;
 
   return (
-    <PortalShell
-      title="Dashboard"
-      description={`Welcome back, ${roles.map((r) => r.name).join(", ")}`}
-    >
+    <PortalShell title="Dashboard" description={`Welcome back, ${roles.map((r) => r.name).join(", ")}`}>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((c) => (
           <div key={c.label} className="surface-card border-t-2 border-t-primary p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-display text-3xl font-semibold">
-                  {kpis.isLoading ? "—" : c.value}
-                </p>
+                <p className="font-display text-3xl font-semibold">{kpis.isLoading ? "—" : c.value}</p>
                 <p className="mt-1 text-sm font-medium">{c.label}</p>
                 <p className="text-xs text-muted-foreground">{c.sub}</p>
               </div>
@@ -307,7 +317,11 @@ function DashboardPage() {
               <BarChart data={kpis.data?.monthly ?? []}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
                 <XAxis dataKey="month" tick={{ fontSize: 11 }} stroke="var(--color-muted-foreground)" />
-                <YAxis tick={{ fontSize: 11 }} stroke="var(--color-muted-foreground)" tickFormatter={(v: number) => (v >= 1000 ? `${Math.round(v / 1000)}k` : String(v))} />
+                <YAxis
+                  tick={{ fontSize: 11 }}
+                  stroke="var(--color-muted-foreground)"
+                  tickFormatter={(v: number) => (v >= 1000 ? `${Math.round(v / 1000)}k` : String(v))}
+                />
                 <Tooltip cursor={{ fill: "var(--color-muted)" }} formatter={(v) => inr(v as number)} />
                 <Bar dataKey="collected" fill="var(--color-chart-1)" radius={[6, 6, 0, 0]} />
               </BarChart>
@@ -336,7 +350,7 @@ function DashboardPage() {
           <Zap className="size-4 text-gold" />
           <h2 className="text-base font-semibold">Quick actions</h2>
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
           {actions.map((a) => (
             <Link
               key={a.label}
@@ -373,29 +387,19 @@ function DashboardPage() {
           <ul className="mt-3 divide-y divide-border">
             {(kpis.data?.defaulters ?? []).length ? (
               kpis.data!.defaulters.map((d) => (
-                <li key={d.name} className="flex items-center justify-between gap-3 py-3">
+                <li key={d.studentId} className="flex items-center justify-between gap-3 py-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{d.name}</p>
                     <p className="text-xs text-muted-foreground">{d.className}</p>
                   </div>
                   <p className="text-sm font-semibold text-destructive">{inr(d.due)}</p>
-                  <Button
-                    size="sm"
-                    disabled={collect.isPending}
-                    onClick={() => {
-                      const due = (duesList.data ?? []).find(
-                        (x) => x.student_id && (x as DueRow).status === "due",
-                      );
-                      void due;
-                    }}
-                    className="hidden"
-                  >
+                  <Button size="sm" onClick={() => setPayTarget(d)}>
                     Collect
                   </Button>
                 </li>
               ))
             ) : (
-              <li className="py-6 text-center text-sm text-muted-foreground">No pending dues. 🎉</li>
+              <li className="py-6 text-center text-sm text-muted-foreground">No pending dues.</li>
             )}
           </ul>
         </section>
@@ -415,7 +419,9 @@ function DashboardPage() {
                     <p className="truncate font-mono text-xs text-muted-foreground">{p.receipt_no}</p>
                     <p className="truncate text-sm font-medium">{p.students?.full_name ?? "—"}</p>
                   </div>
-                  <Badge variant="secondary" className="capitalize">{p.method.replace("_", " ")}</Badge>
+                  <Badge variant="secondary" className="capitalize">
+                    {p.method.replace("_", " ")}
+                  </Badge>
                   <p className="text-sm font-semibold">{inr(p.amount)}</p>
                 </li>
               ))
@@ -450,14 +456,52 @@ function DashboardPage() {
         </ul>
       </section>
 
-      <Dialog open={false}>
+      <Dialog open={payTarget !== null} onOpenChange={(o) => !o && setPayTarget(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Collect</DialogTitle>
+            <DialogTitle>Collect fee — {payTarget?.name}</DialogTitle>
           </DialogHeader>
-          <Input />
-          <Label />
-          <Select />
+          <div className="grid gap-4">
+            <div>
+              <Label>Amount (₹)</Label>
+              <Input
+                type="number"
+                min={1}
+                className="mt-1.5"
+                value={payTarget ? String(payTarget.due) : ""}
+                onChange={() => {}}
+                readOnly
+              />
+            </div>
+            <div>
+              <Label>Method</Label>
+              <Select value={payMethod} onValueChange={setPayMethod}>
+                <SelectTrigger className="mt-1.5">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="cash">Cash</SelectItem>
+                  <SelectItem value="upi">UPI</SelectItem>
+                  <SelectItem value="bank_transfer">Bank transfer</SelectItem>
+                  <SelectItem value="cheque">Cheque</SelectItem>
+                  <SelectItem value="card">Card</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Payment date</Label>
+              <Input type="date" className="mt-1.5" value={payDate} onChange={(e) => setPayDate(e.target.value)} />
+            </div>
+            <Button
+              onClick={() =>
+                payTarget &&
+                collect.mutate({ target: payTarget, amount: Number(payTarget.due), method: payMethod, paidOn: payDate })
+              }
+              disabled={collect.isPending}
+            >
+              {collect.isPending ? "Recording…" : "Record payment"}
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </PortalShell>
