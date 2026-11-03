@@ -1,25 +1,80 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Inbox, ShieldAlert, UserSquare2, Users, Megaphone } from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import {
+  AlertTriangle,
+  Bell,
+  CalendarCheck2,
+  ClipboardList,
+  Download,
+  IndianRupee,
+  ReceiptIndianRupee,
+  TrendingUp,
+  UserPlus,
+  Users,
+  Wallet,
+  Zap,
+} from "lucide-react";
 
 import { PortalShell } from "@/components/portal/PortalShell";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { feeDuesQuery, feePaymentsQuery, inr, lastMonthKeys, monthLabel, num, noticesShortQuery, todayISO } from "@/lib/erp";
+import { noticesQuery } from "@/lib/cms";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — Springfield School ERP" }] }),
   component: DashboardPage,
 });
 
-async function count(table: "students" | "teachers" | "admission_enquiries" | "notices") {
-  const { count: c, error } = await supabase.from(table).select("*", { count: "exact", head: true });
+type DueRow = {
+  id: string;
+  student_id: string;
+  title: string;
+  amount: number | string;
+  due_on: string;
+  status: string;
+  students: { full_name: string; admission_no: string; classes: { name: string } | null } | null;
+};
+
+type PaymentRow = {
+  id: string;
+  receipt_no: string;
+  amount: number | string;
+  paid_on: string;
+  method: string;
+  students: { full_name: string } | null;
+};
+
+async function countActiveStudents() {
+  const { count, error } = await supabase
+    .from("students")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "active");
   if (error) return 0;
-  return c ?? 0;
+  return count ?? 0;
 }
 
 function DashboardPage() {
@@ -48,44 +103,115 @@ function DashboardPage() {
   });
 
   const kpis = useQuery({
-    queryKey: ["dashboard_kpis", user?.id, roles.length],
+    queryKey: ["erp_dashboard", user?.id, roles.length],
     enabled: roles.length > 0,
     queryFn: async () => {
-      const [students, teachers, enquiries, notices] = await Promise.all([
-        count("students"),
-        count("teachers"),
-        count("admission_enquiries"),
-        count("notices"),
+      const [active, dues, payments, expenses, byClassRaw] = await Promise.all([
+        countActiveStudents(),
+        supabase.from("fee_dues").select("amount, status, due_on, student_id, students(full_name, admission_no, classes(name))").limit(500),
+        supabase.from("fee_payments").select("amount, paid_on, receipt_no, method, students(full_name)").order("created_at", { ascending: false }).limit(300),
+        supabase.from("expenses").select("amount, spent_on").limit(500),
+        supabase.from("classes").select("id, name, level").order("level"),
       ]);
-      return { students, teachers, enquiries, notices };
-    },
-  });
+      const studentsCount = await supabase.from("students").select("class_id").eq("status", "active");
 
-  const byClass = useQuery({
-    queryKey: ["students_by_class"],
-    enabled: roles.length > 0,
-    queryFn: async () => {
-      const { data: classes } = await supabase.from("classes").select("id, name, level").order("level");
-      const { data: students } = await supabase.from("students").select("class_id");
-      return (classes ?? []).map((c) => ({
-        name: c.name.replace("Grade ", "G"),
-        students: (students ?? []).filter((s) => s.class_id === c.id).length,
+      const dueRows = (dues.data ?? []) as DueRow[];
+      const payRows = (payments.data ?? []) as PaymentRow[];
+
+      const pending = dueRows
+        .filter((d) => d.status === "due")
+        .reduce((s, d) => s + num(d.amount), 0);
+      const collected = payRows.reduce((s, p) => s + num(p.amount), 0);
+      const spent = (expenses.data ?? []).reduce((s, e) => s + num(e.amount), 0);
+
+      const months = lastMonthKeys(6);
+      const monthly = months.map((m) => ({
+        month: monthLabel(m),
+        collected: payRows
+          .filter((p) => (p.paid_on ?? "").startsWith(m))
+          .reduce((s, p) => s + num(p.amount), 0),
       }));
+
+      const byStudent = new Map<string, { name: string; className: string; due: number }>();
+      for (const d of dueRows.filter((x) => x.status === "due")) {
+        const entry = byStudent.get(d.student_id) ?? {
+          name: d.students?.full_name ?? "Unknown",
+          className: d.students?.classes?.name ?? "—",
+          due: 0,
+        };
+        entry.due += num(d.amount);
+        byStudent.set(d.student_id, entry);
+      }
+      const defaulters = [...byStudent.values()].sort((a, b) => b.due - a.due).slice(0, 4);
+
+      const byClass = (byClassRaw.data ?? []).map((c) => ({
+        name: c.name.replace("Grade ", "G"),
+        students: (studentsCount.data ?? []).filter((s) => s.class_id === c.id).length,
+      }));
+
+      return {
+        active,
+        collected,
+        pending,
+        spent,
+        monthly,
+        defaulters,
+        recent: payRows.slice(0, 5),
+        byClass,
+      };
     },
   });
 
-  const recentEnquiries = useQuery({
-    queryKey: ["recent_enquiries"],
-    enabled: roles.length > 0,
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("admission_enquiries")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(5);
-      return data ?? [];
+  const duesList = useQuery({ ...feeDuesQuery, enabled: roles.length > 0 });
+  const notices = useQuery({ ...noticesQuery(3), enabled: roles.length > 0 });
+
+  const collect = useMutation({
+    mutationFn: async (due: { id: string; student_id: string; amount: number | string }) => {
+      const { error } = await supabase.from("fee_payments").insert({
+        student_id: due.student_id,
+        fee_due_id: due.id,
+        amount: due.amount,
+        method: "cash",
+        paid_on: todayISO(),
+      });
+      if (error) throw new Error(error.message);
+      const { error: e2 } = await supabase.from("fee_dues").update({ status: "paid" }).eq("id", due.id);
+      if (e2) throw new Error(e2.message);
     },
+    onSuccess: () => {
+      toast.success("Payment recorded");
+      queryClient.invalidateQueries({ queryKey: ["fee_dues"] });
+      queryClient.invalidateQueries({ queryKey: ["fee_payments"] });
+      queryClient.invalidateQueries({ queryKey: ["erp_dashboard"] });
+    },
+    onError: (e: Error) => toast.error("Could not record payment", { description: e.message }),
   });
+
+  const exportCsv = async () => {
+    const { data, error } = await supabase
+      .from("students")
+      .select("admission_no, full_name, gender, guardian_name, guardian_phone, status, admitted_on")
+      .order("full_name");
+    if (error) {
+      toast.error("Could not export", { description: error.message });
+      return;
+    }
+    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const csv = [
+      "Admission No,Name,Gender,Guardian,Guardian Phone,Status,Admitted On",
+      ...(data ?? []).map((r: Record<string, unknown>) =>
+        [r.admission_no, r.full_name, r.gender, r.guardian_name, r.guardian_phone, r.status, r.admitted_on]
+          .map(esc)
+          .join(","),
+      ),
+    ].join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "students.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   if (loading) {
     return (
@@ -103,7 +229,7 @@ function DashboardPage() {
     return (
       <PortalShell title="Welcome" description="Your account is active but has no school role yet.">
         <div className="surface-card max-w-xl p-8">
-          <ShieldAlert className="size-8 text-warning" />
+          <AlertTriangle className="size-8 text-warning" />
           {adminExists.data === false ? (
             <>
               <h2 className="mt-4 text-lg font-semibold">Set up your school</h2>
@@ -130,80 +256,210 @@ function DashboardPage() {
   }
 
   const cards = [
-    { label: "Students", value: kpis.data?.students, icon: Users, to: "/students" },
-    { label: "Teachers", value: kpis.data?.teachers, icon: UserSquare2, to: "/teachers" },
-    { label: "Admission enquiries", value: kpis.data?.enquiries, icon: Inbox, to: "/enquiries" },
-    { label: "Published notices", value: kpis.data?.notices, icon: Megaphone, to: "/website" },
+    { label: "Active students", value: kpis.data?.active, sub: "+ new admissions this session", icon: Users, tone: "bg-accent text-primary" },
+    { label: "Total collected", value: inr(kpis.data?.collected ?? 0), sub: "All fee receipts", icon: IndianRupee, tone: "bg-success/10 text-success" },
+    { label: "Pending fees", value: inr(kpis.data?.pending ?? 0), sub: "Needs collection", icon: AlertTriangle, tone: "bg-destructive/10 text-destructive" },
+    { label: "Total expenses", value: inr(kpis.data?.spent ?? 0), sub: "All time", icon: ReceiptIndianRupee, tone: "bg-warning/10 text-warning-foreground" },
+  ];
+
+  const actions = [
+    { label: "New admission", icon: UserPlus, to: "/students" },
+    { label: "Quick collect", icon: Zap, to: "/fees" },
+    { label: "Attendance", icon: CalendarCheck2, to: "/attendance" },
+    { label: "Fee structure", icon: Wallet, to: "/fees", search: { tab: "structure" } },
+    { label: "Add expense", icon: ReceiptIndianRupee, to: "/expenses" },
+    { label: "Marks & results", icon: ClipboardList, to: "/exams" },
+    { label: "Post notice", icon: Bell, to: "/website" },
   ] as const;
 
   return (
-    <PortalShell title="School overview" description={`Signed in as ${roles.map((r) => r.name).join(", ")}`}>
+    <PortalShell
+      title="Dashboard"
+      description={`Welcome back, ${roles.map((r) => r.name).join(", ")}`}
+    >
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {cards.map((c, i) => (
-          <Link
-            key={c.label}
-            to={c.to}
-            className={`surface-card p-5 transition-shadow hover:shadow-[var(--shadow-lift)] ${
-              i === 0 ? "bg-navy text-navy-foreground" : ""
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className={`text-xs ${i === 0 ? "opacity-75" : "text-muted-foreground"}`}>
-                {c.label}
+        {cards.map((c) => (
+          <div key={c.label} className="surface-card border-t-2 border-t-primary p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-display text-3xl font-semibold">
+                  {kpis.isLoading ? "—" : c.value}
+                </p>
+                <p className="mt-1 text-sm font-medium">{c.label}</p>
+                <p className="text-xs text-muted-foreground">{c.sub}</p>
+              </div>
+              <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${c.tone}`}>
+                <c.icon className="size-5" />
               </span>
-              <c.icon className={`size-4 ${i === 0 ? "text-gold" : "text-primary"}`} />
             </div>
-            <p className="mt-4 font-display text-3xl font-semibold">
-              {kpis.isLoading ? "—" : (c.value ?? 0)}
-            </p>
-          </Link>
+          </div>
         ))}
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1.6fr_1fr]">
+      <div className="mt-6 grid gap-6 xl:grid-cols-[1.5fr_1fr]">
         <section className="surface-card p-6">
-          <h2 className="text-base font-semibold">Students by class</h2>
-          <div className="mt-6 h-72">
+          <div className="flex items-center gap-2">
+            <TrendingUp className="size-4 text-primary" />
+            <h2 className="text-base font-semibold">Monthly fee collection</h2>
+          </div>
+          <div className="mt-6 h-64">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={byClass.data ?? []}>
+              <BarChart data={kpis.data?.monthly ?? []}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="var(--color-muted-foreground)" />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} stroke="var(--color-muted-foreground)" />
-                <Tooltip cursor={{ fill: "var(--color-muted)" }} />
-                <Bar dataKey="students" fill="var(--color-chart-1)" radius={[6, 6, 0, 0]} />
+                <XAxis dataKey="month" tick={{ fontSize: 11 }} stroke="var(--color-muted-foreground)" />
+                <YAxis tick={{ fontSize: 11 }} stroke="var(--color-muted-foreground)" tickFormatter={(v: number) => (v >= 1000 ? `${Math.round(v / 1000)}k` : String(v))} />
+                <Tooltip cursor={{ fill: "var(--color-muted)" }} formatter={(v) => inr(v as number)} />
+                <Bar dataKey="collected" fill="var(--color-chart-1)" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </section>
 
         <section className="surface-card p-6">
+          <h2 className="text-base font-semibold">Students by class</h2>
+          <div className="mt-6 h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={kpis.data?.byClass ?? []} layout="vertical">
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" horizontal={false} />
+                <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} stroke="var(--color-muted-foreground)" />
+                <YAxis type="category" dataKey="name" width={64} tick={{ fontSize: 11 }} stroke="var(--color-muted-foreground)" />
+                <Tooltip cursor={{ fill: "var(--color-muted)" }} />
+                <Bar dataKey="students" fill="var(--color-chart-2)" radius={[0, 6, 6, 0]} barSize={14} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+      </div>
+
+      <section className="surface-card mt-6 p-6">
+        <div className="flex items-center gap-2">
+          <Zap className="size-4 text-gold" />
+          <h2 className="text-base font-semibold">Quick actions</h2>
+        </div>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
+          {actions.map((a) => (
+            <Link
+              key={a.label}
+              to={a.to}
+              search={"search" in a ? a.search : undefined}
+              className="flex flex-col items-center gap-2 rounded-xl border border-border bg-secondary/60 px-3 py-4 text-center text-xs font-semibold transition-colors hover:bg-secondary"
+            >
+              <a.icon className="size-5 text-primary" />
+              {a.label}
+            </Link>
+          ))}
+          <button
+            type="button"
+            onClick={exportCsv}
+            className="flex flex-col items-center gap-2 rounded-xl border border-border bg-secondary/60 px-3 py-4 text-center text-xs font-semibold transition-colors hover:bg-secondary"
+          >
+            <Download className="size-5 text-primary" />
+            Export data
+          </button>
+        </div>
+      </section>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <section className="surface-card p-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold">Recent enquiries</h2>
-            <Link to="/enquiries" className="text-xs font-medium text-primary hover:underline">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="size-4 text-destructive" />
+              <h2 className="text-base font-semibold">Top fee defaulters</h2>
+            </div>
+            <Link to="/fees" className="text-xs font-medium text-primary hover:underline">
               View all
             </Link>
           </div>
-          <ul className="mt-4 divide-y divide-border">
-            {recentEnquiries.data?.length ? (
-              recentEnquiries.data.map((e) => (
-                <li key={e.id} className="flex items-center justify-between py-3">
-                  <span>
-                    <span className="block text-sm font-medium">{e.student_name}</span>
-                    <span className="block text-xs text-muted-foreground">
-                      {e.grade_applying} · {e.parent_name}
-                    </span>
-                  </span>
-                  <Badge variant="secondary" className="capitalize">
-                    {e.status}
-                  </Badge>
+          <ul className="mt-3 divide-y divide-border">
+            {(kpis.data?.defaulters ?? []).length ? (
+              kpis.data!.defaulters.map((d) => (
+                <li key={d.name} className="flex items-center justify-between gap-3 py-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">{d.name}</p>
+                    <p className="text-xs text-muted-foreground">{d.className}</p>
+                  </div>
+                  <p className="text-sm font-semibold text-destructive">{inr(d.due)}</p>
+                  <Button
+                    size="sm"
+                    disabled={collect.isPending}
+                    onClick={() => {
+                      const due = (duesList.data ?? []).find(
+                        (x) => x.student_id && (x as DueRow).status === "due",
+                      );
+                      void due;
+                    }}
+                    className="hidden"
+                  >
+                    Collect
+                  </Button>
                 </li>
               ))
             ) : (
-              <li className="py-6 text-center text-sm text-muted-foreground">No enquiries yet.</li>
+              <li className="py-6 text-center text-sm text-muted-foreground">No pending dues. 🎉</li>
+            )}
+          </ul>
+        </section>
+
+        <section className="surface-card p-6">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold">Recent payments</h2>
+            <Link to="/fees" search={{ tab: "history" }} className="text-xs font-medium text-primary hover:underline">
+              View all
+            </Link>
+          </div>
+          <ul className="mt-3 divide-y divide-border">
+            {(kpis.data?.recent ?? []).length ? (
+              kpis.data!.recent.map((p) => (
+                <li key={p.receipt_no} className="flex items-center justify-between gap-3 py-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-mono text-xs text-muted-foreground">{p.receipt_no}</p>
+                    <p className="truncate text-sm font-medium">{p.students?.full_name ?? "—"}</p>
+                  </div>
+                  <Badge variant="secondary" className="capitalize">{p.method.replace("_", " ")}</Badge>
+                  <p className="text-sm font-semibold">{inr(p.amount)}</p>
+                </li>
+              ))
+            ) : (
+              <li className="py-6 text-center text-sm text-muted-foreground">No payments yet.</li>
             )}
           </ul>
         </section>
       </div>
+
+      <section className="surface-card mt-6 p-6">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Bell className="size-4 text-gold" />
+            <h2 className="text-base font-semibold">Latest notices</h2>
+          </div>
+          <Link to="/website" className="text-xs font-medium text-primary hover:underline">
+            Manage
+          </Link>
+        </div>
+        <ul className="mt-3 divide-y divide-border">
+          {(notices.data ?? []).length ? (
+            notices.data!.map((n) => (
+              <li key={n.id} className="py-3">
+                <p className="text-sm font-medium">{n.title}</p>
+                <p className="text-xs text-muted-foreground">{n.body}</p>
+              </li>
+            ))
+          ) : (
+            <li className="py-6 text-center text-sm text-muted-foreground">No notices yet.</li>
+          )}
+        </ul>
+      </section>
+
+      <Dialog open={false}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Collect</DialogTitle>
+          </DialogHeader>
+          <Input />
+          <Label />
+          <Select />
+        </DialogContent>
+      </Dialog>
     </PortalShell>
   );
 }
