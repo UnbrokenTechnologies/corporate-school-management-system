@@ -3,16 +3,20 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import {
   Bell,
+  CalendarCheck2,
   ChevronDown,
+  ClipboardList,
   GraduationCap,
   LayoutDashboard,
   LogOut,
   Menu,
+  ReceiptIndianRupee,
   Search,
   Users,
   UserSquare2,
   Globe,
   Inbox,
+  Wallet,
   Settings,
 } from "lucide-react";
 
@@ -50,6 +54,20 @@ const NAV: NavGroup[] = [
     group: "Front Office",
     items: [
       { to: "/enquiries", label: "Enquiries & Messages", icon: Inbox, permission: "enquiries.view" },
+    ],
+  },
+  {
+    group: "Academics",
+    items: [
+      { to: "/attendance", label: "Attendance", icon: CalendarCheck2, permission: "attendance.view" },
+      { to: "/exams", label: "Exams & Marks", icon: ClipboardList, permission: "exams.view" },
+    ],
+  },
+  {
+    group: "Fees & Finance",
+    items: [
+      { to: "/fees", label: "Fees", icon: Wallet, permission: "fees.view" },
+      { to: "/expenses", label: "Expenses", icon: ReceiptIndianRupee, permission: "expenses.view" },
     ],
   },
   {
