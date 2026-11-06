@@ -6,15 +6,17 @@
 - [x] Public website: home, about, academics, admissions, faculty, facilities, gallery, events, notices, downloads, contact
 - [x] Login (email + Google), first-admin setup, dashboard shell, admin overview
 - [x] Students, teachers, enquiries, website content management
+- [x] Forgot/reset password
 
-## Next phases
+## Phase 2 — ERP admin modules (in progress)
+- [x] Fees & finance: fee structures, dues, collections, payment history, expenses; ₹ currency
+- [x] Attendance: daily register per class + 30-day summary
+- [x] Exams & marks: exam schedule, marks entry, class result sheet with grades
+- [x] Rich admin dashboard: KPI cards, monthly collection chart, students-by-class, quick actions, top defaulters with one-click collect, recent payments, latest notices, student CSV export
 - [ ] Role & user management screen (assign roles to staff/parents/students)
-- [ ] Attendance, timetable
-- [ ] Exams & results (+ public /results)
-- [ ] Fees & accounts
-- [ ] Teacher / student / parent portals
+- [ ] Timetable
+- [ ] Teacher / student / parent portals (surface the same modules per role)
 - [ ] Library, transport, HR & payroll, reception
 - [ ] Full website CMS (events, gallery uploads, faculty, testimonials) + file storage
 - [ ] Careers page
-- [x] Forgot/reset password
 - [ ] Reports, final polish
