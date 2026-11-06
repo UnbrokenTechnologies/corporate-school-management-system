@@ -278,13 +278,13 @@ function DashboardPage() {
   ];
 
   const actions = [
-    { label: "New admission", icon: UserPlus, to: "/students" },
-    { label: "Quick collect", icon: Zap, to: "/fees" },
-    { label: "Attendance", icon: CalendarCheck2, to: "/attendance" },
-    { label: "Fee structure", icon: Wallet, to: "/fees", search: { tab: "structure" } },
-    { label: "Add expense", icon: ReceiptIndianRupee, to: "/expenses" },
-    { label: "Marks & results", icon: ClipboardList, to: "/exams" },
-    { label: "Post notice", icon: Bell, to: "/website" },
+    { label: "New admission", icon: UserPlus, to: "/students" as const },
+    { label: "Quick collect", icon: Zap, to: "/fees" as const },
+    { label: "Attendance", icon: CalendarCheck2, to: "/attendance" as const },
+    { label: "Fee structure", icon: Wallet, to: "/fees" as const, search: { tab: "structure" } },
+    { label: "Add expense", icon: ReceiptIndianRupee, to: "/expenses" as const },
+    { label: "Marks & results", icon: ClipboardList, to: "/exams" as const },
+    { label: "Post notice", icon: Bell, to: "/website" as const },
   ] as const;
 
   return (
@@ -351,17 +351,28 @@ function DashboardPage() {
           <h2 className="text-base font-semibold">Quick actions</h2>
         </div>
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
-          {actions.map((a) => (
-            <Link
-              key={a.label}
-              to={a.to}
-              search={"search" in a ? a.search : undefined}
-              className="flex flex-col items-center gap-2 rounded-xl border border-border bg-secondary/60 px-3 py-4 text-center text-xs font-semibold transition-colors hover:bg-secondary"
-            >
-              <a.icon className="size-5 text-primary" />
-              {a.label}
-            </Link>
-          ))}
+          {actions.map((a) =>
+            "search" in a ? (
+              <Link
+                key={a.label}
+                to={a.to}
+                search={{ tab: a.search.tab }}
+                className="flex flex-col items-center gap-2 rounded-xl border border-border bg-secondary/60 px-3 py-4 text-center text-xs font-semibold transition-colors hover:bg-secondary"
+              >
+                <a.icon className="size-5 text-primary" />
+                {a.label}
+              </Link>
+            ) : (
+              <Link
+                key={a.label}
+                to={a.to}
+                className="flex flex-col items-center gap-2 rounded-xl border border-border bg-secondary/60 px-3 py-4 text-center text-xs font-semibold transition-colors hover:bg-secondary"
+              >
+                <a.icon className="size-5 text-primary" />
+                {a.label}
+              </Link>
+            ),
+          )}
           <button
             type="button"
             onClick={exportCsv}
