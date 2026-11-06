@@ -28,9 +28,10 @@ import { feeDuesQuery, feePaymentsQuery, feeStructuresQuery, inr, monthKey, mont
 
 export const Route = createFileRoute("/_authenticated/fees")({
   head: () => ({ meta: [{ title: "Fees — Springfield School ERP" }] }),
-  validateSearch: (search: Record<string, unknown>) => ({
-    tab: search.tab === "structure" || search.tab === "history" ? (search.tab as string) : "collect",
-  }),
+  validateSearch: (search: Record<string, unknown>) => {
+    const t = search["tab"];
+    return t === "structure" || t === "history" ? { tab: t as string } : {};
+  },
   component: FeesPage,
 });
 
@@ -47,7 +48,8 @@ type DueRow = {
 type PayTarget = { id: string; studentId: string; name: string; title: string; amount: number };
 
 function FeesPage() {
-  const { tab } = Route.useSearch();
+  const { tab: rawTab } = Route.useSearch();
+  const tab = rawTab ?? "collect";
   const navigate = useNavigate();
 
   return (
