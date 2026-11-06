@@ -36,6 +36,13 @@
       "when": 1793508338381,
       "tag": "0004_erp_finance_attendance_exams",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793965223117,
+      "tag": "0005_fee_receipt_default",
+      "breakpoints": true
     }
   ]
 }

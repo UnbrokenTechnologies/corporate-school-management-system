@@ -215,7 +215,7 @@ function DashboardPage() {
     const csv = [
       "Admission No,Name,Gender,Guardian,Guardian Phone,Status,Admitted On",
       ...(data ?? []).map((r: Record<string, unknown>) =>
-        [r.admission_no, r.full_name, r.gender, r.guardian_name, r.guardian_phone, r.status, r.admitted_on]
+        [r["admission_no"], r["full_name"], r["gender"], r["guardian_name"], r["guardian_phone"], r["status"], r["admitted_on"]]
           .map(esc)
           .join(","),
       ),

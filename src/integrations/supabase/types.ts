@@ -440,7 +440,7 @@ export type Database = {
           method?: string
           note?: string | null
           paid_on?: string
-          receipt_no: string
+          receipt_no?: string
           student_id: string
         }
         Update: {

@@ -37,8 +37,8 @@ export const lastMonthKeys = (count: number) => {
 };
 
 export const monthLabel = (key: string) => {
-  const [y, m] = key.split("-").map(Number);
-  return new Date(y, (m ?? 1) - 1, 1).toLocaleDateString("en-IN", { month: "short", year: "2-digit" });
+  const [y = 2020, m = 1] = key.split("-").map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString("en-IN", { month: "short", year: "2-digit" });
 };
 
 export const gradeFor = (pct: number) =>
