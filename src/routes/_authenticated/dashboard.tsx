@@ -181,15 +181,27 @@ function DashboardPage() {
 
   const collect = useMutation({
     mutationFn: async (input: { target: Defaulter; amount: number; method: string; paidOn: string }) => {
-      const { error } = await supabase.from("fee_payments").insert({
-        student_id: input.target.studentId,
-        fee_due_id: input.target.dueId,
-        amount: input.amount,
-        method: input.method,
-        paid_on: input.paidOn,
-      });
+      const { data: open, error: e0 } = await supabase
+        .from("fee_dues")
+        .select("id, amount")
+        .eq("student_id", input.target.studentId)
+        .eq("status", "due");
+      if (e0) throw new Error(e0.message);
+      if (!open?.length) throw new Error("No open dues for this student.");
+      const { error } = await supabase.from("fee_payments").insert(
+        open.map((d) => ({
+          student_id: input.target.studentId,
+          fee_due_id: d.id,
+          amount: Number(d.amount),
+          method: input.method,
+          paid_on: input.paidOn,
+        })),
+      );
       if (error) throw new Error(error.message);
-      const { error: e2 } = await supabase.from("fee_dues").update({ status: "paid" }).eq("id", input.target.dueId);
+      const { error: e2 } = await supabase
+        .from("fee_dues")
+        .update({ status: "paid" })
+        .in("id", open.map((d) => d.id));
       if (e2) throw new Error(e2.message);
     },
     onSuccess: () => {
