@@ -20,3 +20,11 @@
 - [ ] Full website CMS (events, gallery uploads, faculty, testimonials) + file storage
 - [ ] Careers page
 - [ ] Reports, final polish
+
+## Reference image expansion
+- [ ] Admissions lifecycle: enquiry, admission, student register, passed-out archive, promotion, session report
+- [ ] Fees operations: quick collection, WhatsApp reminders, fee change/deletion audit
+- [ ] Academics: attendance reports, subject catalogue, class-subject mapping, exam scheduling
+- [ ] Finance & staff: income-vs-expense/all reports, staff management, salary processing and reports
+- [ ] Administration: notices, admin settings, role/user permissions, account password change
+- [ ] Secure and verify every screen and action by assigned role
