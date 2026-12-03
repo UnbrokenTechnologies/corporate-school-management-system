@@ -43,6 +43,13 @@
       "when": 1793965223117,
       "tag": "0005_fee_receipt_default",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796274414572,
+      "tag": "0006_school_reference_modules",
+      "breakpoints": true
     }
   ]
 }
