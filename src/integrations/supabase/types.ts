@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.17"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
@@ -22,6 +22,7 @@ export type Database = {
           name: string
           starts_on: string
         }
+        ComputedFields: never
         Insert: {
           ends_on: string
           id?: string
@@ -49,6 +50,7 @@ export type Database = {
           sort_order: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           achieved_on?: string | null
           achiever_name?: string | null
@@ -83,6 +85,7 @@ export type Database = {
           status: string
           student_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -116,6 +119,7 @@ export type Database = {
           status: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           attendance_date: string
           created_at?: string
@@ -148,6 +152,7 @@ export type Database = {
           level: number
           name: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           level?: number
@@ -171,6 +176,7 @@ export type Database = {
           status: string
           subject: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -203,6 +209,7 @@ export type Database = {
           published_at: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           download_count?: number
@@ -235,6 +242,7 @@ export type Database = {
           title: string
           venue: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string
           cover_url?: string | null
@@ -268,6 +276,7 @@ export type Database = {
           name: string
           start_date: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           end_date?: string | null
@@ -296,6 +305,7 @@ export type Database = {
           spent_on: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category: string
@@ -326,6 +336,7 @@ export type Database = {
           sort_order: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           icon?: string | null
@@ -358,6 +369,7 @@ export type Database = {
           qualification: string | null
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           bio?: string | null
           department?: string | null
@@ -392,6 +404,7 @@ export type Database = {
           student_id: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -432,6 +445,7 @@ export type Database = {
           receipt_no: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -481,6 +495,7 @@ export type Database = {
           is_active: boolean
           title: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           class_id?: string | null
@@ -518,6 +533,7 @@ export type Database = {
           is_published: boolean
           title: string
         }
+        ComputedFields: never
         Insert: {
           cover_url?: string | null
           created_at?: string
@@ -544,6 +560,7 @@ export type Database = {
           image_url: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           album_id?: string | null
           caption?: string | null
@@ -580,6 +597,7 @@ export type Database = {
           subtitle: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           cta_label?: string | null
@@ -614,6 +632,7 @@ export type Database = {
           student_id: string
           subject: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           exam_id: string
@@ -659,6 +678,7 @@ export type Database = {
           published_at: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           cover_url?: string | null
@@ -691,6 +711,7 @@ export type Database = {
           published_at: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           category?: string
@@ -723,6 +744,7 @@ export type Database = {
           id: string
           module: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -752,6 +774,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -789,6 +812,7 @@ export type Database = {
           sort_order: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           grade_range?: string | null
@@ -817,6 +841,7 @@ export type Database = {
           permission_id: string
           role_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           permission_id: string
@@ -854,6 +879,7 @@ export type Database = {
           name: string
           portal: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -881,6 +907,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           capacity?: number
           class_id: string
@@ -924,6 +951,7 @@ export type Database = {
           updated_at: string
           whatsapp_number: string | null
         }
+        ComputedFields: never
         Insert: {
           about_short?: string | null
           address?: string | null
@@ -975,6 +1003,7 @@ export type Database = {
           sort_order: number
           value: string
         }
+        ComputedFields: never
         Insert: {
           icon?: string | null
           id?: string
@@ -1012,6 +1041,7 @@ export type Database = {
           status: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           admission_no: string
@@ -1081,6 +1111,7 @@ export type Database = {
           status: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           department?: string | null
@@ -1123,6 +1154,7 @@ export type Database = {
           quote: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           author_name: string
           author_role?: string | null
@@ -1150,6 +1182,7 @@ export type Database = {
           role_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1177,8 +1210,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_exists: { Args: never; Returns: boolean }
-      claim_first_admin: { Args: never; Returns: boolean }
+      admin_exists: { Args: Record<PropertyKey, never>; Returns: boolean }
+      claim_first_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       has_any_role: { Args: { _user_id: string }; Returns: boolean }
       has_permission: {
         Args: { _permission_code: string; _user_id: string }
